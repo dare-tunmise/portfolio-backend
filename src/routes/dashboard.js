@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Blog = require('../models/Blog');
 const { isAuthenticated } = require('../middleware/auth');
+const { revalidateFrontend } = require('../utils/revalidateFrontend');
 
 // Apply authentication middleware to all dashboard routes
 router.use(isAuthenticated);
@@ -79,6 +80,7 @@ router.post('/blogs', async (req, res) => {
 
     await blog.save();
     await blog.populate('author', 'name email');
+    revalidateFrontend();
 
     res.status(201).json({
       message: 'Blog created successfully',
@@ -117,6 +119,7 @@ router.put('/blogs/:id', async (req, res) => {
 
     await blog.save();
     await blog.populate('author', 'name email');
+    revalidateFrontend();
 
     res.json({
       message: 'Blog updated successfully',
@@ -141,7 +144,9 @@ router.delete('/blogs/:id', async (req, res) => {
       return res.status(404).json({ error: 'Blog not found' });
     }
 
-    res.json({ 
+    revalidateFrontend();
+
+    res.json({
       message: 'Blog deleted successfully',
       deletedBlog: {
         id: blog._id,
@@ -173,6 +178,7 @@ router.patch('/blogs/:id/publish', async (req, res) => {
     blog.published = published;
     await blog.save();
     await blog.populate('author', 'name email');
+    revalidateFrontend();
 
     res.json({
       message: `Blog ${published ? 'published' : 'unpublished'} successfully`,
